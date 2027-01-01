@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>أوامر البوت</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root{--bg:#0e1220;--card:#171c2e;--txt:#eef1f8;--mut:#8b93ad;--acc:#5b8cff}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);
+       font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif;
+       padding:18px 14px 40px}
+  h1{font-size:20px;margin:6px 0 4px}
+  p.sub{color:var(--mut);font-size:13px;margin:0 0 18px}
+  .grid{display:grid;gap:10px}
+  .card{background:var(--card);border-radius:16px;padding:14px 16px;
+        display:flex;gap:12px;align-items:center;border:1px solid #232a42}
+  .emoji{font-size:22px}
+  .t{font-size:15px;font-weight:600}
+  .d{font-size:12.5px;color:var(--mut);margin-top:3px;line-height:1.5}
+  .cmd{font-family:ui-monospace,monospace;color:var(--acc);font-size:12.5px}
+  footer{color:#5c6480;font-size:12px;text-align:center;margin-top:22px}
+</style>
+</head>
+<body>
+  <h1>كل أوامر البوت</h1>
+  <p class="sub">دوس على الأمر وانسخه، أو ابعته للبوت على طول.</p>
+  <div class="grid" id="grid"></div>
+  <footer>المطور @m_h_3w</footer>
+<script>
+const items=[
+ ["🎬","فيديو من صورك","ابعت 3-5 صور وبعدين","/reel النص"],
+ ["✂️","شيل السكتات","يقص السكوت من أي فيديو","/autocut"],
+ ["✨","تحسين الجودة","للفيديو أو الصورة","/enhance"],
+ ["⬆️","تكبير صورة","لحد 4 أضعاف","/up"],
+ ["🔈","ريكورد من نص","بصوت من الأصوات","/say النص"],
+ ["🎙️","الأصوات","اختار صوتك","/voicepick"],
+ ["🎞️","مونتاج","قص + تلوين + صدى + كابشن","/montage النص"],
+ ["📐","مقاس الفيديو","9:16 أو 1:1 أو 16:9","/size 9:16"],
+ ["⏱️","سرعة الفيديو","من 0.5 لـ2","/speed 1.5"],
+ ["💬","كابشن","اكتب الجمل وافصل بينهم |","/captions النص"],
+ ["🧹","بداية جديدة","يمسح المحادثة","/reset"],
+];
+const g=document.getElementById('grid');
+items.forEach(([e,t,d,c])=>{
+  const el=document.createElement('div');el.className='card';
+  el.innerHTML=`<div class="emoji">${e}</div><div><div class="t">${t}</div><div class="d">${d}</div><div class="cmd">${c}</div></div>`;
+  el.onclick=()=>{
+    navigator.clipboard?.writeText(c);
+    if(window.Telegram?.WebApp){Telegram.WebApp.HapticFeedback?.impactOccurred('light')}
+    el.style.borderColor='#5b8cff';setTimeout(()=>el.style.borderColor='#232a42',350);
+  };
+  g.appendChild(el);
+});
+if(window.Telegram?.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand()}
+</script>
+</body>
+</html>
