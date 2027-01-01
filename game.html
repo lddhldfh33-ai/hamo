@@ -1,0 +1,87 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>لعبة الأسئلة</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#0e1220;color:#eef1f8;font-family:Tahoma,Arial;padding:16px;min-height:100vh}
+.h{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#8b93ad;margin-bottom:10px}
+.bar{height:6px;background:#1c2338;border-radius:6px;overflow:hidden;margin-bottom:18px}
+.bar>i{display:block;height:100%;width:100%;background:#5b8cff;transition:width .4s linear}
+.q{font-size:19px;font-weight:bold;line-height:1.6;margin:6px 0 18px;min-height:70px}
+.a{background:#171c2e;border:1px solid #232a42;border-radius:14px;padding:15px;margin:10px 0;font-size:15.5px;transition:.15s}
+.a.ok{background:#0f3d2a;border-color:#4ade80}.a.no{background:#3d1218;border-color:#f87171}
+.btn{display:block;width:100%;padding:16px;border:0;border-radius:14px;background:#5b8cff;color:#fff;font-size:16px;font-weight:bold;margin-top:18px}
+.res{text-align:center;padding-top:30px}
+.big{font-size:52px;font-weight:bold;margin:10px 0}
+.s{color:#8b93ad;font-size:14px}
+</style></head><body>
+<div id="app"></div>
+<script>
+const Q=[
+ ["إيه أطول نهر في العالم؟",["النيل","الأمازون","المسيسيبي"],0],
+ ["مصر بتحتفل بعيد ثورة يوليو في سنة كام؟",["1952","1962","1942"],0],
+ ["إيه أكبر محافظة في مصر من حيث المساحة؟",["الوادي الجديد","أسوان","مطروح"],0],
+ ["كوكب إيه الأقرب للشمس؟",["عطارد","الزهرة","المريخ"],0],
+ ["مين مؤلف رواية أولاد حارتنا؟",["نجيب محفوظ","توفيق الحكيم","يوسف إدريس"],0],
+ ["إيه عاصمة اليابان؟",["طوكيو","أوساكا","كيوتو"],0],
+ ["كلمة إيه معناها الأهرامات بالمصري القديم؟",["مر","بيت","حجر"],0],
+ ["عدد أيام السنة الكبيسة كام؟",["366","365","364"],0],
+ ["إيه أعمق بحر في العالم؟",["الميت","الأحمر","المتوسط"],0],
+ ["مين أول من طار للفضاء؟",["يوري جاجارين","نيل أرمسترونج","جون جلين"],0]
+];
+let i=0,score=0,timer=null,left=15,locked=false;
+const app=document.getElementById('app');
+function shuffle(a){return a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1])}
+function start(){
+ i=0;score=0;render();
+}
+function render(){
+ if(i>=Q.length){return end()}
+ const q=Q[i];
+ const opts=q[1].map((t,idx)=>({t,idx}));
+ const right=opts.find(o=>o.idx===q[2]);
+ const mixed=shuffle(opts);
+ locked=false;left=15;
+ app.innerHTML=`
+  <div class="h"><span>سؤال ${i+1} من ${Q.length}</span><span>نقاطك: ${score}</span></div>
+  <div class="bar"><i id="b"></i></div>
+  <div class="q">${q[0]}</div>
+  <div id="opts">${mixed.map(o=>`<div class="a" data-i="${o.idx}">${o.t}</div>`).join('')}</div>
+  <div class="h" style="margin-top:14px"><span id="t">15</span><span>ثانية</span></div>`;
+ document.querySelectorAll('.a').forEach(el=>el.onclick=()=>pick(el,right));
+ tick();
+}
+function tick(){
+ clearInterval(timer);
+ const b=document.getElementById('b'),t=document.getElementById('t');
+ timer=setInterval(()=>{
+   left--;if(b)b.style.width=(left/15*100)+'%';if(t)t.textContent=left;
+   if(left<=0){clearInterval(timer);if(!locked)pick(null,null)}
+ },1000);
+}
+function pick(el,right){
+ if(locked)return;locked=true;clearInterval(timer);
+ document.querySelectorAll('.a').forEach(x=>{
+   if(+x.dataset.i===right.idx)x.classList.add('ok');
+ });
+ if(el){
+   if(+el.dataset.i===right.idx){score+=10;el.classList.add('ok')}
+   else el.classList.add('no');
+ }
+ setTimeout(()=>{i++;render()},900);
+}
+function end(){
+ const txt=score>=90?"وحش 🔥":score>=60?"جامد 👏":score>=30?"مش وحش 🙂":"محتاج تلعب تاني 😅";
+ app.innerHTML=`<div class="res"><div class="s">نتيجتك</div><div class="big">${score} / ${Q.length*10}</div>
+  <div class="s">${txt}</div>
+  <button class="btn" id="again">العب تاني</button></div>`;
+ document.getElementById('again').onclick=start;
+ try{
+  if(window.Telegram?.WebApp){
+    Telegram.WebApp.sendData(JSON.stringify({score:score,total:Q.length*10}));
+  }
+ }catch(e){}
+}
+if(window.Telegram?.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand()}
+start();
+</script></body></html>

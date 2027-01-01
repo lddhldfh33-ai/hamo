@@ -1,59 +1,57 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>أوامر البوت</title>
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>أوامر البوت</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-  :root{--bg:#0e1220;--card:#171c2e;--txt:#eef1f8;--mut:#8b93ad;--acc:#5b8cff}
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--txt);
-       font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif;
-       padding:18px 14px 40px}
-  h1{font-size:20px;margin:6px 0 4px}
-  p.sub{color:var(--mut);font-size:13px;margin:0 0 18px}
-  .grid{display:grid;gap:10px}
-  .card{background:var(--card);border-radius:16px;padding:14px 16px;
-        display:flex;gap:12px;align-items:center;border:1px solid #232a42}
-  .emoji{font-size:22px}
-  .t{font-size:15px;font-weight:600}
-  .d{font-size:12.5px;color:var(--mut);margin-top:3px;line-height:1.5}
-  .cmd{font-family:ui-monospace,monospace;color:var(--acc);font-size:12.5px}
-  footer{color:#5c6480;font-size:12px;text-align:center;margin-top:22px}
-</style>
-</head>
-<body>
-  <h1>كل أوامر البوت</h1>
-  <p class="sub">دوس على الأمر وانسخه، أو ابعته للبوت على طول.</p>
-  <div class="grid" id="grid"></div>
-  <footer>المطور @m_h_3w</footer>
+body{background:#0b0f1c;color:#eef1f8;font-family:Tahoma,Arial;padding:18px 16px 40px;margin:0}
+h1{font-size:21px;margin:0 0 4px}
+p.s{color:#8b93ad;font-size:12.5px;margin:0 0 18px}
+h2{font-size:14px;color:#5b8cff;margin:22px 0 8px;font-weight:bold}
+.i{background:#151a2b;border-radius:16px;padding:14px 16px;margin:8px 0;border:1px solid #232a42}
+.i:active{border-color:#5b8cff;transform:scale(.99)}
+.t{font-size:15.5px;font-weight:bold}
+.d{color:#8b93ad;font-size:12.5px;margin-top:4px;line-height:1.5}
+.c{color:#7ba0ff;font-family:monospace;font-size:13px;display:block;margin-top:8px;direction:ltr;text-align:right}
+.go{color:#4ade80;font-size:11.5px;margin-top:6px;display:block}
+</style></head><body>
+<h1>أوامر البوت</h1>
+<p class="s">دوس على الأمر يفتح البوت على طول، أو ينسخه.</p>
+<div id="g"></div>
 <script>
-const items=[
- ["🎬","فيديو من صورك","ابعت 3-5 صور وبعدين","/reel النص"],
- ["✂️","شيل السكتات","يقص السكوت من أي فيديو","/autocut"],
- ["✨","تحسين الجودة","للفيديو أو الصورة","/enhance"],
- ["⬆️","تكبير صورة","لحد 4 أضعاف","/up"],
- ["🔈","ريكورد من نص","بصوت من الأصوات","/say النص"],
- ["🎙️","الأصوات","اختار صوتك","/voicepick"],
- ["🎞️","مونتاج","قص + تلوين + صدى + كابشن","/montage النص"],
- ["📐","مقاس الفيديو","9:16 أو 1:1 أو 16:9","/size 9:16"],
- ["⏱️","سرعة الفيديو","من 0.5 لـ2","/speed 1.5"],
- ["💬","كابشن","اكتب الجمل وافصل بينهم |","/captions النص"],
- ["🧹","بداية جديدة","يمسح المحادثة","/reset"],
+const BOT="uiehd67bot";
+const SECTIONS=[
+["الأساسيات",[
+ ["🎮 لعبة 10 أسئلة","/game","10 أسئلة، كل صح بنقطة، ونتيجة في الآخر","game"],
+ ["🎙️ اختيار الصوت","/voicepick","راجل، ولد، بنت، ست كبيرة","voicepick"],
+ ["🧹 بداية جديدة","/reset","يمسح المحادثة ويبدأ من الأول","reset"]
+]],
+["الفيديو والصوت",[
+ ["🔈 كلام من نص","/say النص","يحوّل النص لصوت بالصوت اللي اخترته",null],
+ ["✂️ شيل السكتات","/autocut","يقص السكوت من أي فيديو",null],
+ ["💬 كابشن","/captions النص","افصل بين الجمل بـ |",null],
+ ["⏱️ سرعة","/speed 1.5","من 0.5 لـ 2",null],
+ ["📐 مقاس الفيديو","/size 9:16","9:16 أو 1:1 أو 16:9",null]
+]],
+["الصور",[
+ ["⬆️ تكبير صورة","/up","لحد 4 أضعاف",null],
+ ["✨ تحسين الجودة","/enhance","للفيديو أو الصورة",null]
+]],
+["مونتاج",[
+ ["🎬 ريلز من صور","/reel النص","ابعت 3-5 صور الأول وبعدين الأمر",null],
+ ["🎞️ مونتاج كامل","/montage النص","قص وتلوين وصدى",null]
+]]
 ];
-const g=document.getElementById('grid');
-items.forEach(([e,t,d,c])=>{
-  const el=document.createElement('div');el.className='card';
-  el.innerHTML=`<div class="emoji">${e}</div><div><div class="t">${t}</div><div class="d">${d}</div><div class="cmd">${c}</div></div>`;
-  el.onclick=()=>{
-    navigator.clipboard?.writeText(c);
-    if(window.Telegram?.WebApp){Telegram.WebApp.HapticFeedback?.impactOccurred('light')}
-    el.style.borderColor='#5b8cff';setTimeout(()=>el.style.borderColor='#232a42',350);
-  };
-  g.appendChild(el);
+g.innerHTML=SECTIONS.map(([name,items])=>
+ `<h2>${name}</h2>`+items.map(x=>{
+  const go=x[3]?`https://t.me/${BOT}?start=${x[3]}`:"";
+  return `<div class="i" data-go="${go}" data-cmd="${x[1]}"><div class="t">${x[0]}</div><div class="d">${x[2]}</div>
+  <span class="c">${x[1]}</span>${go?'<span class="go">دوس يفتح البوت ←</span>':'<span class="go">دوس ينسخ الأمر</span>'}</div>`
+ }).join("")).join("");
+document.querySelectorAll('.i').forEach(el=>el.onclick=()=>{
+ const go=el.dataset.go,cmd=el.dataset.cmd;
+ if(go){location.href=go;return}
+ navigator.clipboard.writeText(cmd);
+ el.style.borderColor='#4ade80';
+ setTimeout(()=>el.style.borderColor='#232a42',500);
 });
 if(window.Telegram?.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand()}
-</script>
-</body>
-</html>
+</script></body></html>
