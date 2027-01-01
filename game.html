@@ -1,53 +1,206 @@
 <!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>لعبة الأسئلة</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>لعبة الدب</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:#0e1220;color:#eef1f8;font-family:Tahoma,Arial;padding:16px;min-height:100vh}
+body{margin:0;background:radial-gradient(circle at 50% 0%,#1b2440 0%,#0b0f1c 60%);color:#eef1f8;font-family:Tahoma,Arial;padding:18px;min-height:100vh}
 .h{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#8b93ad;margin-bottom:10px}
-.bar{height:6px;background:#1c2338;border-radius:6px;overflow:hidden;margin-bottom:18px}
-.bar>i{display:block;height:100%;width:100%;background:#5b8cff;transition:width .4s linear}
-.q{font-size:19px;font-weight:bold;line-height:1.6;margin:6px 0 18px;min-height:70px}
-.a{background:#171c2e;border:1px solid #232a42;border-radius:14px;padding:15px;margin:10px 0;font-size:15.5px;transition:.15s}
-.a.ok{background:#0f3d2a;border-color:#4ade80}.a.no{background:#3d1218;border-color:#f87171}
-.btn{display:block;width:100%;padding:16px;border:0;border-radius:14px;background:#5b8cff;color:#fff;font-size:16px;font-weight:bold;margin-top:18px}
-.res{text-align:center;padding-top:30px}
-.big{font-size:52px;font-weight:bold;margin:10px 0}
-.s{color:#8b93ad;font-size:14px}
+.bar{height:7px;background:#1c2338;border-radius:8px;overflow:hidden;margin-bottom:20px}
+.bar>i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#5b8cff,#8b5cf6);transition:width .4s linear}
+.q{font-size:19px;font-weight:bold;line-height:1.65;margin:6px 0 20px;min-height:70px}
+.a{background:#151a2b;border:1px solid #232a42;border-radius:15px;padding:16px;margin:10px 0;font-size:15.5px;transition:.15s}
+.a:active{transform:scale(.985)}
+.a.ok{background:#0f3d2a;border-color:#4ade80}
+.a.no{background:#3d1218;border-color:#f87171}
+.btn{display:block;width:100%;padding:17px;border:0;border-radius:16px;background:linear-gradient(90deg,#5b8cff,#8b5cf6);color:#fff;font-size:16.5px;font-weight:bold;margin-top:20px}
+.btn.ghost{background:#151a2b;border:1px solid #2b3350;color:#c9d2ea}
+.center{text-align:center}
+.hero{font-size:15px;color:#8b93ad;line-height:1.7}
+.big{font-size:54px;font-weight:bold;margin:8px 0;letter-spacing:-1px;direction:ltr;unicode-bidi:isolate}
+.win{font-size:26px;font-weight:bold;color:#4ade80;margin:14px 0 6px}
+.sub{color:#8b93ad;font-size:14px;line-height:1.7}
+.bear{width:190px;height:190px;margin:6px auto 0;display:block;animation:pop .6s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{0%{transform:scale(.3) rotate(-12deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.bearWrap{animation:float 3s ease-in-out infinite}
+.badge{display:inline-block;background:#151a2b;border:1px solid #2b3350;border-radius:999px;padding:7px 15px;font-size:13px;color:#a9b4d0;margin-top:12px}
+.lose{font-size:22px;font-weight:bold;color:#f8b46b;margin:12px 0 4px}
 </style></head><body>
 <div id="app"></div>
 <script>
-const Q=[
- ["إيه أطول نهر في العالم؟",["النيل","الأمازون","المسيسيبي"],0],
- ["مصر بتحتفل بعيد ثورة يوليو في سنة كام؟",["1952","1962","1942"],0],
- ["إيه أكبر محافظة في مصر من حيث المساحة؟",["الوادي الجديد","أسوان","مطروح"],0],
- ["كوكب إيه الأقرب للشمس؟",["عطارد","الزهرة","المريخ"],0],
- ["مين مؤلف رواية أولاد حارتنا؟",["نجيب محفوظ","توفيق الحكيم","يوسف إدريس"],0],
- ["إيه عاصمة اليابان؟",["طوكيو","أوساكا","كيوتو"],0],
- ["كلمة إيه معناها الأهرامات بالمصري القديم؟",["مر","بيت","حجر"],0],
- ["عدد أيام السنة الكبيسة كام؟",["366","365","364"],0],
- ["إيه أعمق بحر في العالم؟",["الميت","الأحمر","المتوسط"],0],
- ["مين أول من طار للفضاء؟",["يوري جاجارين","نيل أرمسترونج","جون جلين"],0]
-];
-let i=0,score=0,timer=null,left=15,locked=false;
+const BANK=[
+["إيه أطول نهر في مصر؟",["النيل","الدانوب","الأمازون"],0],
+["عاصمة مصر إيه؟",["القاهرة","الإسكندرية","الجيزة"],0],
+["الأهرامات في محافظة إيه؟",["الجيزة","الأقصر","أسوان"],0],
+["كام يوم في السنة الكبيسة؟",["366","365","364"],0],
+["إيه أقرب كوكب للشمس؟",["عطارد","الزهرة","المريخ"],0],
+["إيه أكبر كوكب في المجموعة الشمسية؟",["المشتري","زحل","الأرض"],0],
+["إيه الكوكب الأحمر؟",["المريخ","الزهرة","عطارد"],0],
+["عاصمة اليابان إيه؟",["طوكيو","أوساكا","كيوتو"],0],
+["عاصمة فرنسا إيه؟",["باريس","ليون","مارسيليا"],0],
+["عاصمة إيطاليا إيه؟",["روما","ميلانو","نابولي"],0],
+["عاصمة السعودية إيه؟",["الرياض","جدة","مكة"],0],
+["عاصمة الإمارات إيه؟",["أبوظبي","دبي","الشارقة"],0],
+["عاصمة المغرب إيه؟",["الرباط","الدار البيضاء","مراكش"],0],
+["عاصمة تركيا إيه؟",["أنقرة","إسطنبول","إزمير"],0],
+["عاصمة ألمانيا إيه؟",["برلين","ميونخ","هامبورج"],0],
+["عاصمة إسبانيا إيه؟",["مدريد","برشلونة","فالنسيا"],0],
+["عاصمة الصين إيه؟",["بكين","شنغهاي","هونج كونج"],0],
+["عاصمة الهند إيه؟",["نيودلهي","مومباي","كلكتا"],0],
+["عاصمة روسيا إيه؟",["موسكو","سانت بطرسبرج","كييف"],0],
+["عاصمة أمريكا إيه؟",["واشنطن","نيويورك","لوس أنجلوس"],0],
+["عاصمة البرازيل إيه؟",["برازيليا","ريو دي جانيرو","ساو باولو"],0],
+["مين مؤلف رواية أولاد حارتنا؟",["نجيب محفوظ","توفيق الحكيم","يوسف إدريس"],0],
+["نجيب محفوظ خد نوبل في الأدب سنة كام؟",["1988","1978","1998"],0],
+["كام سورة في القرآن الكريم؟",["114","112","116"],0],
+["إيه أول سورة في القرآن؟",["الفاتحة","البقرة","الناس"],0],
+["إيه أطول سورة في القرآن؟",["البقرة","آل عمران","النساء"],0],
+["كام صلاة مفروضة في اليوم؟",["5","3","7"],0],
+["إيه البحر اللي بين مصر والسعودية؟",["الأحمر","المتوسط","العرب"],0],
+["إيه أكبر قارة في العالم؟",["آسيا","أفريقيا","أوروبا"],0],
+["إيه أعلى جبل في العالم؟",["إيفرست","كليمنجارو","الألب"],0],
+["إيه أكبر صحراء حارة في العالم؟",["الصحراء الكبرى","الربع الخالي","جوبي"],0],
+["إيه عملة مصر؟",["الجنيه","الريال","الدرهم"],0],
+["إيه عملة اليابان؟",["الين","اليوان","الوون"],0],
+["كام لاعب في فريق كرة القدم؟",["11","10","12"],0],
+["كام دقيقة في ماتش الكورة؟",["90","80","100"],0],
+["مين كسب كأس العالم 2022؟",["الأرجنتين","فرنسا","البرازيل"],0],
+["كام مرة كسبت البرازيل كأس العالم؟",["5","4","6"],0],
+["مين أول واحد مشي على القمر؟",["نيل أرمسترونج","يوري جاجارين","باز ألدرين"],0],
+["مين أول واحد طار للفضاء؟",["يوري جاجارين","نيل أرمسترونج","جون جلين"],0],
+["مين مخترع المصباح الكهربائي؟",["توماس إديسون","جراهام بيل","نيكولا تسلا"],0],
+["مين مخترع التليفون؟",["جراهام بيل","توماس إديسون","ماركوني"],0],
+["كام مجموع زوايا المثلث؟",["180","360","90"],0],
+["إيه الجذر التربيعي لـ 144؟",["12","14","11"],0],
+["كام 7 × 8؟",["56","54","64"],0],
+["إيه الغاز اللي بنتنفسه؟",["الأكسجين","النيتروجين","ثاني أكسيد الكربون"],0],
+["إيه الرمز الكيميائي للماء؟",["H2O","CO2","O2"],0],
+["إيه أكبر عضو في جسم الإنسان؟",["الجلد","الكبد","المخ"],0],
+["كام عظمة في جسم الإنسان البالغ؟",["206","186","226"],0],
+["إيه العضو اللي بيضخ الدم؟",["القلب","الرئة","الكبد"],0],
+["إيه فيتامين الشمس؟",["فيتامين D","فيتامين C","فيتامين A"],0],
+["كام يوم في شهر فبراير في السنة العادية؟",["28","29","30"],0],
+["كام ثانية في الدقيقة؟",["60","100","30"],0],
+["كام ساعة في اليوم؟",["24","12","48"],0],
+["إيه أكبر محافظة في مصر من حيث المساحة؟",["الوادي الجديد","أسوان","مطروح"],0],
+["النيل بيصب في أنهي بحر؟",["المتوسط","الأحمر","الأدرياتيكي"],0],
+["إيه أعمق محيط في العالم؟",["الهادي","الأطلنطي","الهندي"],0],
+["إيه أصغر قارة في العالم؟",["أستراليا","أوروبا","أنتاركتيكا"],0]
+,
+["كام محافظة في مصر؟",["27","22","30"],0],
+["إيه أطول سور في العالم؟",["سور الصين العظيم","سور برلين","سور هادريان"],0],
+["إيه أصغر كوكب في المجموعة الشمسية؟",["عطارد","الزهرة","المريخ"],0],
+["كام قمر لكوكب الأرض؟",["1","2","0"],0],
+["إيه الكوكب المشهور بحلقاته؟",["زحل","المشتري","نبتون"],0],
+["إيه أسرع حيوان بري؟",["الفهد","الأسد","الحصان"],0],
+["إيه أكبر حيوان على الأرض؟",["الحوت الأزرق","الفيل","الزرافة"],0],
+["كام قلب للأخطبوط؟",["3","1","2"],0],
+["إيه الطائر اللي مش بيطير؟",["النعامة","الصقر","الحمامة"],0],
+["إيه الحيوان اللي بيغيّر لونه؟",["الحرباء","السلحفاة","الضفدع"],0],
+["كام رجل للعنكبوت؟",["8","6","10"],0],
+["إيه أكبر دولة في العالم مساحة؟",["روسيا","كندا","الصين"],0],
+["إيه أصغر دولة في العالم؟",["الفاتيكان","موناكو","مالطا"],0],
+["كام عدد الدول العربية؟",["22","18","25"],0],
+["إيه عاصمة الأردن؟",["عمّان","إربد","الزرقاء"],0],
+["إيه عاصمة لبنان؟",["بيروت","طرابلس","صيدا"],0],
+["إيه عاصمة سوريا؟",["دمشق","حلب","حمص"],0],
+["إيه عاصمة العراق؟",["بغداد","البصرة","الموصل"],0],
+["إيه عاصمة الكويت؟",["الكويت","حولي","الفروانية"],0],
+["إيه عاصمة قطر؟",["الدوحة","الوكرة","الخور"],0],
+["إيه عاصمة تونس؟",["تونس","صفاقس","سوسة"],0],
+["إيه عاصمة الجزائر؟",["الجزائر","وهران","قسنطينة"],0],
+["إيه عاصمة السودان؟",["الخرطوم","بورتسودان","أم درمان"],0],
+["إيه عاصمة ليبيا؟",["طرابلس","بنغازي","مصراتة"],0],
+["إيه عاصمة اليمن؟",["صنعاء","عدن","تعز"],0],
+["إيه عاصمة هولندا؟",["أمستردام","لاهاي","روتردام"],0],
+["إيه عاصمة كندا؟",["أوتاوا","تورونتو","مونتريال"],0],
+["إيه عاصمة المكسيك؟",["مكسيكو سيتي","جوادالاخارا","مونتيري"],0],
+["إيه عاصمة كوريا الجنوبية؟",["سيول","بوسان","إنتشون"],0],
+["إيه عاصمة تايلاند؟",["بانكوك","شيانج ماي","فوكيت"],0],
+["إيه عاصمة اليونان؟",["أثينا","سالونيك","باتراس"],0],
+["إيه عاصمة البرتغال؟",["لشبونة","بورتو","فارو"],0],
+["كام حرف في الأبجدية العربية؟",["28","26","30"],0],
+["كام يوم في الأسبوع؟",["7","6","8"],0],
+["كام شهر في السنة؟",["12","10","11"],0],
+["إيه أكبر رقم: 0.7 ولا 0.07؟",["0.7","0.07","زي بعض"],0],
+["كام 9 × 9؟",["81","72","99"],0],
+["كام 12 × 12؟",["144","124","132"],0],
+["إيه نص الـ 100؟",["50","25","75"],0],
+["إيه العدد الأولي من الأرقام دي؟",["7","9","15"],0],
+["كام درجة تجمد الماء؟",["0","10","-10"],0],
+["كام درجة غليان الماء؟",["100","90","80"],0],
+["إيه أسرع حاجة في الكون؟",["الضوء","الصوت","البرق"],0],
+["مين اكتشف الجاذبية؟",["نيوتن","أينشتاين","جاليليو"],0],
+["مين اكتشف البنسلين؟",["فليمنج","باستور","كوش"],0],
+["مين رسم الموناليزا؟",["دافنشي","بيكاسو","فان جوخ"],0],
+["مين كتب روميو وجولييت؟",["شكسبير","ديكنز","تولستوي"],0],
+["مين أمير الشعراء؟",["أحمد شوقي","حافظ إبراهيم","المتنبي"],0],
+["مين شاعر النيل؟",["حافظ إبراهيم","أحمد شوقي","صلاح جاهين"],0],
+["مين صاحب قصيدة الأطلال؟",["إبراهيم ناجي","نزار قباني","بدر شاكر السياب"],0],
+["كام هرم رئيسي في الجيزة؟",["3","2","5"],0],
+["مين الملك اللي بنى الهرم الأكبر؟",["خوفو","خفرع","منقرع"],0],
+["إيه أطول برج في العالم؟",["برج خليفة","برج شنغهاي","أبراج الكويت"],0],
+["برج إيفل في أنهي مدينة؟",["باريس","لندن","بروكسل"],0],
+["ساعة بيج بن في أنهي مدينة؟",["لندن","دبلن","مانشستر"],0],
+["الكولوسيوم في أنهي مدينة؟",["روما","أثينا","إسطنبول"],0],
+["تاج محل في أنهي دولة؟",["الهند","باكستان","بنغلاديش"],0],
+["إيه أكبر جزيرة في العالم؟",["جرينلاند","مدغشقر","بورنيو"],0],
+["إيه أطول سلسلة جبال في العالم؟",["الأنديز","الهيمالايا","الألب"],0],
+["كام ولاية في أمريكا؟",["50","48","52"],0],
+["كام لاعب في فريق كرة السلة؟",["5","6","7"],0],
+["كام لاعب في فريق الكرة الطائرة؟",["6","5","7"],0],
+["كل كام سنة كأس العالم؟",["4","2","3"],0],
+["مين كسب كأس العالم 2018؟",["فرنسا","كرواتيا","ألمانيا"],0],
+["مين كسب كأس العالم 2014؟",["ألمانيا","الأرجنتين","البرازيل"],0],
+["كأس العالم 2022 كان في أنهي دولة؟",["قطر","روسيا","الإمارات"],0],
+["إيه عملة السعودية؟",["الريال","الدرهم","الدينار"],0],
+["إيه عملة الإمارات؟",["الدرهم","الريال","الجنيه"],0],
+["إيه عملة أوروبا؟",["اليورو","الدولار","الفرنك"],0],
+["إيه عملة أمريكا؟",["الدولار","اليورو","الجنيه"],0],
+["إيه عملة إنجلترا؟",["الجنيه الإسترليني","اليورو","الدولار"],0],
+["إيه أطول عظمة في جسم الإنسان؟",["عظمة الفخذ","عظمة الساق","عظمة الذراع"],0],
+["إيه العضو اللي بيفرز الأنسولين؟",["البنكرياس","الكبد","الكلية"],0],
+["كام سن لبنية عند الطفل؟",["20","32","24"],0]];
+const Q=BANK;
+const PICK=30;
+const NEED=30;
+const PRIZE=50;
+const BEAR=`<svg class="bear" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+<g>
+ <circle cx="52" cy="52" r="26" fill="#a9713f"/><circle cx="52" cy="52" r="14" fill="#d8a06a"/>
+ <circle cx="148" cy="52" r="26" fill="#a9713f"/><circle cx="148" cy="52" r="14" fill="#d8a06a"/>
+ <circle cx="100" cy="104" r="62" fill="#c0834a"/>
+ <ellipse cx="100" cy="126" rx="30" ry="24" fill="#f0d5b6"/>
+ <circle cx="78" cy="92" r="8" fill="#2b1c10"/><circle cx="122" cy="92" r="8" fill="#2b1c10"/>
+ <circle cx="80.5" cy="89.5" r="2.6" fill="#fff"/><circle cx="124.5" cy="89.5" r="2.6" fill="#fff"/>
+ <ellipse cx="100" cy="114" rx="9" ry="7" fill="#2b1c10"/>
+ <path d="M100 121 v6 M100 127 q-9 8 -16 1 M100 127 q9 8 16 1" stroke="#2b1c10" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+ <circle cx="62" cy="116" r="7" fill="#f4a3a3" opacity=".55"/><circle cx="138" cy="116" r="7" fill="#f4a3a3" opacity=".55"/>
+</g></svg>`;
+let i=0,score=0,timer=null,left=15,locked=false,deck=[];
 const app=document.getElementById('app');
 function shuffle(a){return a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1])}
-function start(){
- i=0;score=0;render();
+function start(){i=0;score=0;deck=shuffle(BANK).slice(0,PICK).map(q=>({q:q[0],right:q[2],opts:shuffle(q[1].map((t,idx)=>({t,idx})))}));render()}
+function intro(){
+ app.innerHTML=`<div class="center" style="padding-top:34px">
+  <div class="bearWrap">${BEAR}</div>
+  <div class="win" style="margin-top:10px">العب واكسب 50 جنيه</div>
+  <div class="sub">30 سؤال، 15 ثانية للسؤال.<br>جاوب 30 من 30 وتاخد 50 جنيه مصري.</div>
+  <button class="btn" id="go">يلا نبدأ</button></div>`;
+ document.getElementById('go').onclick=start;
 }
 function render(){
- if(i>=Q.length){return end()}
- const q=Q[i];
- const opts=q[1].map((t,idx)=>({t,idx}));
- const right=opts.find(o=>o.idx===q[2]);
- const mixed=shuffle(opts);
+ if(i>=deck.length)return end();
+ const cur=deck[i];
+ const right=cur.right;
+ const mixed=cur.opts;
  locked=false;left=15;
  app.innerHTML=`
-  <div class="h"><span>سؤال ${i+1} من ${Q.length}</span><span>نقاطك: ${score}</span></div>
+  <div class="h"><span>سؤال ${i+1} من ${deck.length}</span><span>صح: ${score}</span></div>
   <div class="bar"><i id="b"></i></div>
-  <div class="q">${q[0]}</div>
+  <div class="q">${cur.q}</div>
   <div id="opts">${mixed.map(o=>`<div class="a" data-i="${o.idx}">${o.t}</div>`).join('')}</div>
-  <div class="h" style="margin-top:14px"><span id="t">15</span><span>ثانية</span></div>`;
+  <div class="h" style="margin-top:16px"><span id="t">15</span><span>ثانية</span></div>`;
  document.querySelectorAll('.a').forEach(el=>el.onclick=()=>pick(el,right));
  tick();
 }
@@ -55,33 +208,45 @@ function tick(){
  clearInterval(timer);
  const b=document.getElementById('b'),t=document.getElementById('t');
  timer=setInterval(()=>{
-   left--;if(b)b.style.width=(left/15*100)+'%';if(t)t.textContent=left;
-   if(left<=0){clearInterval(timer);if(!locked)pick(null,null)}
+   left--;
+   if(b)b.style.width=(Math.max(left,0)/15*100)+'%';
+   if(t)t.textContent=Math.max(left,0);
+   if(left<=0){clearInterval(timer);if(!locked)pick(null,rightOf())}
  },1000);
 }
+function rightOf(){return deck[i].right}
 function pick(el,right){
  if(locked)return;locked=true;clearInterval(timer);
- document.querySelectorAll('.a').forEach(x=>{
-   if(+x.dataset.i===right.idx)x.classList.add('ok');
- });
+ document.querySelectorAll('.a').forEach(x=>{if(+x.dataset.i===right)x.classList.add('ok')});
  if(el){
-   if(+el.dataset.i===right.idx){score+=10;el.classList.add('ok')}
+   if(+el.dataset.i===right){score++;el.classList.add('ok')}
    else el.classList.add('no');
  }
- setTimeout(()=>{i++;render()},900);
+ setTimeout(()=>{i++;render()},850);
 }
 function end(){
- const txt=score>=90?"وحش 🔥":score>=60?"جامد 👏":score>=30?"مش وحش 🙂":"محتاج تلعب تاني 😅";
- app.innerHTML=`<div class="res"><div class="s">نتيجتك</div><div class="big">${score} / ${Q.length*10}</div>
-  <div class="s">${txt}</div>
-  <button class="btn" id="again">العب تاني</button></div>`;
- document.getElementById('again').onclick=start;
- try{
-  if(window.Telegram?.WebApp){
-    Telegram.WebApp.sendData(JSON.stringify({score:score,total:Q.length*10}));
-  }
- }catch(e){}
+ const win=score>=NEED;
+ app.innerHTML=`<div class="center" style="padding-top:22px">
+  <div class="sub">نتيجتك</div>
+  <div class="big">${score} / ${deck.length}</div>
+  ${win
+    ? `<div class="bearWrap">${BEAR}</div><div class="win">مبروك! كسبت 50 جنيه</div>
+       <div class="sub">دوس الزرار تحت وهنبلغ المطور، وهو هيحوّلك الفلوس.</div>
+       <button class="btn" id="claim">استلم الـ 50 جنيه</button>`
+    : `<div class="lose">قربت!</div>
+       <div class="sub">لازم تجيب 10 من 10 عشان تاخد الـ 50 جنيه.<br>جرّب تاني، انت قادر.</div>
+       <button class="btn" id="again">العب تاني</button>`}
+  <button class="btn ghost" id="again2">العب من الأول</button>
+  </div>`;
+ const a=document.getElementById('again');if(a)a.onclick=start;
+ document.getElementById('again2').onclick=start;
+ const c=document.getElementById('claim');
+ if(c)c.onclick=()=>{
+   try{window.Telegram?.WebApp?.sendData(JSON.stringify({win:true,score,total:deck.length,prize:PRIZE}))}catch(e){}
+   c.textContent="تم! المطور هيوصلك";
+ };
+ try{window.Telegram?.WebApp?.ready();window.Telegram?.WebApp?.expand()}catch(e){}
 }
 if(window.Telegram?.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand()}
-start();
+intro();
 </script></body></html>
