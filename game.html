@@ -413,22 +413,10 @@ function claimCh(i){
  const t=ts.filter(x=>x.i===i)[0];
  if(!t)return;
  if(t.claimed||t.cl){lastMsg='انت خدت مكافأة المهمة دي خلاص، استنى مهمة جديدة';tasksView();return;}
- const isSpin=(t.rw==='spin');
- const amt=+(t.r||0);
- t.claimed=1;
- try{const dk=LSK+'_done';const arr=JSON.parse(localStorage.getItem(dk)||'[]');if(arr.indexOf(i)<0)arr.push(i);localStorage.setItem(dk,JSON.stringify(arr));}catch(e){}
- if(isSpin){QS.inv=+(QS.inv+1);} else {QS.bal=+(QS.bal+amt).toFixed(2);}
- persist();
- lastMsg=isSpin?('تم - اتضافت لفة'):('تم - اتضاف '+amt+' جنيه لرصيدك');
+ lastMsg='بنروح للبوت يتأكد انك عملت المهمة ✅';
  tasksView();
- send({balset:QS.bal,task:i});
- setTimeout(()=>{
-   const inTg=!!(window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.initData);
-   if(inTg&&document.visibilityState==='visible'){
-     const u='https://t.me/'+(BOT_USER||'uiehd67bot')+'?start=sync_'+encodeURIComponent(QS.bal)+'_'+encodeURIComponent(i);
-     try{window.Telegram.WebApp.openTelegramLink(u);}catch(e){location.href=u;}
-   }
- },1600);
+ const u='https://t.me/'+(BOT_USER||'uiehd67bot')+'?start=claim_'+encodeURIComponent(i);
+ setTimeout(()=>{try{window.Telegram.WebApp.openTelegramLink(u);}catch(e){location.href=u;}},700);
 }
 function toast(txt){
  const d=document.createElement('div');
