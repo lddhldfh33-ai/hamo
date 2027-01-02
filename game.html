@@ -200,13 +200,13 @@ function sWin(){[523,659,784,1046].forEach((f,k)=>tone(f,.28,'triangle',.14,k*.1
 function sTap(){tone(420,.06,'sine',.09,0);}
 
 /* ---------- موسيقى ---------- */
-const MUSIC_URL="";
+const MUSIC_URL="music.mp3";
 let bgm=null,bgmOn=false;
 function initMusic(){
   if(!MUSIC_URL)return;
-  bgm=new Audio(MUSIC_URL); bgm.loop=true; bgm.volume=0.35;
+  bgm=new Audio(MUSIC_URL); bgm.loop=true; bgm.volume=0.3; bgm.preload='auto';
   const b=document.createElement('div');
-  b.className='mbtn'; b.textContent='🔇'; b.id='mbtn';
+  b.className='mbtn'; b.textContent='🔇'; b.id='mbtn'; b.title='الموسيقى';
   document.body.appendChild(b);
   b.onclick=()=>{
     if(bgmOn){bgm.pause();b.textContent='🔇';}
