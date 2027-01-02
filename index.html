@@ -188,6 +188,28 @@ const HAS=P.has('bal');
 const QS={inv:+(P.get('inv')||0), bal:+(P.get('bal')||0), best:+(P.get('best')||0), st:+(P.get('st')||0), sub:+(P.get('sub')||0), bo:+(P.get('bo')||0), ref:P.get('ref')||'', tasks:(function(){try{return JSON.parse(P.get('t')||'[]')}catch(e){return []}})(), own:P.get('own')==='1'};
 const CHANNEL_USER='o_x_xg';
 const BOT_USER='uiehd67bot';
+const UID=(function(){try{return String(window.Telegram.WebApp.initDataUnsafe.user.id)}catch(e){return 'x'}})();
+const LSK='hamo_'+UID;
+function savedState(){try{return JSON.parse(localStorage.getItem(LSK)||'{}')}catch(e){return {}}}
+function persist(){
+ try{
+  const sv=savedState();
+  sv.bal=QS.bal; sv.inv=QS.inv; sv.st=QS.st; sv.bo=QS.bo;
+  sv.last_bal=+(sv.last_bal!==undefined?sv.last_bal:QS.bal);
+  localStorage.setItem(LSK,JSON.stringify(sv));
+ }catch(e){}
+}
+(function(){
+ const sv=savedState();
+ ['bal','inv','st','bo'].forEach(function(k){
+   const v=+(sv[k]||0);
+   const last=sv['last_'+k];
+   const same=(last!==undefined && +last===+QS[k]);
+   if(same && v>+(QS[k]||0)) QS[k]=v;
+   sv['last_'+k]=+QS[k];
+ });
+ try{localStorage.setItem(LSK,JSON.stringify(Object.assign(sv,{bal:QS.bal,inv:QS.inv,st:QS.st,bo:QS.bo})))}catch(e){}
+})();
 const BOOSTS={time:{n:'+5 ثواني لكل سؤال',i:'⏱',d:'وقت أكتر في كل سؤال'},skip:{n:'تخطي سؤال',i:'⏭',d:'تعدّي سؤال من غير ما تخسره'},dbl:{n:'مضاعفة مكسب اللفة',i:'×2',d:'اللفة الجاية الضعف'},shield:{n:'درع أول غلطة',i:'🛡',d:'أول غلطة تتحسب صح'}};
 const PLANS=[[10,50],[20,90],[30,150]];
 let armed={time:0,skip:0,dbl:0,shield:0},usedBoost=[],curTime=TIME;
@@ -358,6 +380,7 @@ function claimCh(i){
  const amt=+(t.r||0);
  t.claimed=1;
  if(isSpin){QS.inv=+(QS.inv+1);} else {QS.bal=+(QS.bal+amt).toFixed(2);}
+ persist();
  tasksView();
  toast(isSpin?('تم ✅ اتضافت لفة'):('تم ✅ اتضاف '+amt+' جنيه لرصيدك'));
  send({task:i});
@@ -593,6 +616,7 @@ function doSpin(){
    let dblOn=false;
    if(pounds>0&&armed.dbl>0){armed.dbl--;usedBoost.push('dbl');pounds=Math.min(2,pounds*2);dblOn=true;}
    QS.inv-=SPIN_COST;
+   persist();
    if(label==='لف تاني'){
      document.getElementById('out').innerHTML='<div class="win" style="margin:8px 0 0">لف تاني! مجاناً</div>';
      sWin();
@@ -660,7 +684,7 @@ function balView(){
   <div class="lbl">رصيدي</div>
   <div class="big">${QS.bal}</div>
   <div class="sub">جنيه مصري</div>
-  ${QS.bal? '':'<div class="sub" style="margin-top:6px;font-size:12px;opacity:.8">لو لسه كسبت حاجة، اقفل التطبيق وافتحه تاني من زرار اللعبة عشان الرقم يتحدّث.</div>'}
+
  </div>
  <div class="card" style="display:block;padding:14px;margin-top:14px">
   <div class="sec" style="margin-top:0">طلب سحب</div>
