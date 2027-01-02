@@ -187,6 +187,7 @@ const P=new URLSearchParams(location.search);
 const HAS=P.has('bal');
 const QS={inv:+(P.get('inv')||0), bal:+(P.get('bal')||0), best:+(P.get('best')||0), st:+(P.get('st')||0), sub:+(P.get('sub')||0), bo:+(P.get('bo')||0), ref:P.get('ref')||'', tasks:(function(){try{return JSON.parse(P.get('t')||'[]')}catch(e){return []}})(), own:P.get('own')==='1'};
 const CHANNEL_USER='o_x_xg';
+const BOT_USER='uiehd67bot';
 const BOOSTS={time:{n:'+5 ثواني لكل سؤال',i:'⏱',d:'وقت أكتر في كل سؤال'},skip:{n:'تخطي سؤال',i:'⏭',d:'تعدّي سؤال من غير ما تخسره'},dbl:{n:'مضاعفة مكسب اللفة',i:'×2',d:'اللفة الجاية الضعف'},shield:{n:'درع أول غلطة',i:'🛡',d:'أول غلطة تتحسب صح'}};
 const PLANS=[[10,50],[20,90],[30,150]];
 let armed={time:0,skip:0,dbl:0,shield:0},usedBoost=[],curTime=TIME;
@@ -268,7 +269,7 @@ function tasksView(){
      </div>
      <div style="display:flex;gap:8px;margin-top:11px">
        <button class="btn" style="margin:0;padding:13px;font-size:14px" onclick="openCh('${url.replace(/'/g,"")}')">${bt}</button>
-       <button class="btn ghost" style="margin:0;padding:13px;font-size:14px" onclick="claimCh('${t.i}')">استلم المكافأة</button>
+       <button class="btn ghost" style="margin:0;padding:13px;font-size:14px${t.claimed?';opacity:.55':''}" onclick="claimCh('${t.i}')">${t.claimed?'تم ✅':'استلم المكافأة'}</button>
      </div>
    </div>`;
  });
@@ -347,7 +348,33 @@ function devView(){
 function cmdTask(c,i,d){sTap();send({cmd:c,i:i,d:d});}
 
 function openCh(u){sTap();try{window.Telegram.WebApp.openTelegramLink(u);}catch(e){location.href=u;}}
-function claimCh(i){sTap();send({task:i});}
+function claimCh(i){
+ sTap();
+ const ts=QS.tasks||[];
+ const t=ts.filter(x=>x.i===i)[0];
+ if(!t)return;
+ if(t.claimed){toast('خدت مكافأة المهمة دي خلاص ✅');return;}
+ const isSpin=(t.rw==='spin');
+ const amt=+(t.r||0);
+ t.claimed=1;
+ if(isSpin){QS.inv=+(QS.inv+1);} else {QS.bal=+(QS.bal+amt).toFixed(2);}
+ tasksView();
+ toast(isSpin?('تم ✅ اتضافت لفة'):('تم ✅ اتضاف '+amt+' جنيه لرصيدك'));
+ send({task:i});
+ setTimeout(()=>{
+   if(document.visibilityState==='visible'){
+     const u='https://t.me/'+(BOT_USER||'uiehd67bot')+'?start=claim_'+encodeURIComponent(i);
+     try{window.Telegram.WebApp.openTelegramLink(u);}catch(e){location.href=u;}
+   }
+ },1400);
+}
+function toast(txt){
+ const d=document.createElement('div');
+ d.textContent=txt;
+ d.style.cssText='position:fixed;left:12px;right:12px;bottom:120px;background:#15803d;color:#fff;font-family:inherit;font-weight:800;font-size:14px;padding:14px;border-radius:14px;text-align:center;z-index:200;box-shadow:0 14px 40px -18px #000';
+ document.body.appendChild(d);
+ setTimeout(()=>{d.style.transition='opacity .4s';d.style.opacity='0';setTimeout(()=>d.remove(),450)},2200);
+}
 
 /* ---------- نجوم وتعزيزات ---------- */
 function owned(){return QS.bo?('عندك '+QS.bo):'اشتري';}
