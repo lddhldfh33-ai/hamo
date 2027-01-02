@@ -91,6 +91,7 @@ body{padding:14px 14px 104px;background-color:#07070a}
 .chgo{color:#f5cf3d;font-size:15px}
 .gok{display:block;width:100%;padding:17px;border:0;border-radius:16px;background:linear-gradient(180deg,#22c55e,#15803d);color:#fff;font-size:17px;font-weight:900;font-family:inherit;box-shadow:0 12px 30px -16px #16a34a}
 .gok:active{transform:scale(.98)}
+.tmsg{margin-top:10px;background:rgba(21,128,61,.16);border:1px solid #1f7a44;color:#7ee2a8;font-weight:800;font-size:13.5px;padding:10px 12px;border-radius:12px;display:inline-block}
 </style></head><body>
 <div id="bgp"></div>
 <div class="frame"><i></i><i></i><i></i><i></i></div>
@@ -264,6 +265,7 @@ const views=[intro,tasksView,starsView,wheelView,boostView,balView,refView];
 navEls.forEach(b=>b.onclick=()=>go(+b.dataset.k));
 function go(k){
  sTap();
+ lastMsg='';
  navEls.forEach(b=>b.classList.toggle('on',+b.dataset.k===k));
  clearInterval(timer);
  views[k]();
@@ -298,7 +300,8 @@ function tasksView(){
  if(!cards) cards='<div class="card"><span class="k">مفيش مهام متاحة دلوقتي</span><span class="v">-</span></div>';
  app.innerHTML=`<div class="center" style="padding-top:2px">
   <div class="win" style="margin-top:2px">المهام</div>
-  <div class="sub" style="margin-top:4px">خلّص المهمة واستلم مكافأتها في رصيدك.</div>
+  <div class="sub" style="margin-top:4px">رصيدك: ${QS.bal} جنيه</div>
+  ${lastMsg?'<div class="tmsg">'+lastMsg+'</div>':''}
  </div>${cards}
  <div class="card" id="devCard"><span class="k">👨‍💻 كلم المطور</span><span class="v">›</span></div>
  ${QS.own?'<div class="card" id="panelCard" style="border-color:#6b5313"><span class="k" style="color:#f5cf3d">🛠 لوحة المطور</span><span class="v">›</span></div>':''}`;
@@ -370,6 +373,7 @@ function devView(){
 function cmdTask(c,i,d){sTap();send({cmd:c,i:i,d:d});}
 
 function openCh(u){sTap();try{window.Telegram.WebApp.openTelegramLink(u);}catch(e){location.href=u;}}
+let lastMsg='';
 function claimCh(i){
  sTap();
  const ts=QS.tasks||[];
@@ -381,11 +385,12 @@ function claimCh(i){
  t.claimed=1;
  if(isSpin){QS.inv=+(QS.inv+1);} else {QS.bal=+(QS.bal+amt).toFixed(2);}
  persist();
+ lastMsg=isSpin?('تم ✅ اتضافت لفة'):('تم ✅ اتضاف '+amt+' جنيه لرصيدك');
  tasksView();
- toast(isSpin?('تم ✅ اتضافت لفة'):('تم ✅ اتضاف '+amt+' جنيه لرصيدك'));
  send({task:i});
  setTimeout(()=>{
-   if(document.visibilityState==='visible'){
+   const inTg=!!(window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.initData);
+   if(inTg&&document.visibilityState==='visible'){
      const u='https://t.me/'+(BOT_USER||'uiehd67bot')+'?start=claim_'+encodeURIComponent(i);
      try{window.Telegram.WebApp.openTelegramLink(u);}catch(e){location.href=u;}
    }
@@ -556,7 +561,7 @@ function end(){
  </div>`;
  document.getElementById('again').onclick=start;
  const c=document.getElementById('claim');
- if(c)c.onclick=()=>{send({win:true,score,total:deck.length,prize:PRIZE,stars:score,use:usedBoost});c.textContent="تم ✅";};
+ if(c)c.onclick=()=>{QS.bal=+(QS.bal+PRIZE).toFixed(2);QS.st=+(QS.st+score);persist();toast('تم ✅ اتضاف '+PRIZE+' جنيه و'+score+' نجمة');send({win:true,score,total:deck.length,prize:PRIZE,stars:score,use:usedBoost});c.textContent="تم ✅";};
 }
 
 /* ---------- عجلة الحظ ---------- */
@@ -635,7 +640,12 @@ function doSpin(){
    document.getElementById('out').innerHTML=`<div class="win" style="margin:8px 0 0">${head}</div>${sub}${dblOn?'<div class="sub" style="margin-top:4px">×2 التعزيز ضاعف المكسب</div>':''}`;
    sWin();
    btn.textContent='استلم';
-   btn.onclick=()=>{send({spin:true,amount:pounds,use:usedBoost});btn.textContent='تم ✅';};
+   btn.onclick=()=>{
+     if(pounds>0){QS.bal=+(QS.bal+pounds).toFixed(2);persist();toast('تم ✅ اتضاف '+pounds+' جنيه لرصيدك');}
+     else{toast('تم ✅');}
+     send({spin:true,amount:pounds,use:usedBoost});
+     btn.textContent='تم ✅';
+   };
  },3500);
 }
 
@@ -724,5 +734,6 @@ initMusic();
   const el=document.getElementById('bgp'); if(el) el.remove();
 })();
 const h=location.hash.replace('#','');
+if(P.get('tst')==='1'){setTimeout(function(){try{claimCh((QS.tasks[0]||{}).i)}catch(e){document.title='ERR '+e.message}},400);}
 if(h==='dev'&&QS.own){go(1);devView();} else if(h==='tasks')go(1); else if(h==='stars')go(2); else if(h==='wheel')go(3); else if(h==='boosts')go(4); else if(h==='bal')go(5); else if(h==='ref')go(6); else go(0);
 </script></body></html>
