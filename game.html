@@ -36,7 +36,7 @@ body{padding:14px 14px 104px;background-color:#07070a}
 .a.no{background:#2c1013;border-color:#f87171}.a.no .n{background:#f87171;color:#3a0b12}
 .tm{display:flex;align-items:center;justify-content:space-between;margin-top:20px;color:#9a8f70;font-size:13px}
 .tm b{color:var(--gold);font-size:15px}
-.btn{display:block;width:100%;padding:18px;border:0;border-radius:17px;background:linear-gradient(180deg,#ef4444,#a81c1c);color:#fff;font-size:17px;font-weight:900;margin-top:22px;box-shadow:0 10px 30px -14px #c81f1f,inset 0 1px 0 rgba(255,255,255,.22);font-family:inherit}
+.btn{display:block;width:100%;padding:18px;border:0;border-radius:17px;background:linear-gradient(180deg,#f7d75a,#d9a41c);color:#1a1405;font-size:17px;font-weight:900;margin-top:22px;box-shadow:0 10px 30px -14px #d9a41c,inset 0 1px 0 rgba(255,255,255,.35);font-family:inherit}
 .btn:active{transform:scale(.98)}
 .btn.ghost{background:rgba(245,207,61,.06);border:1.5px solid #4a3d16;color:#f5cf3d;box-shadow:none}
 .btn.ghost:active{background:rgba(245,207,61,.13)}
@@ -91,6 +91,7 @@ body{padding:14px 14px 104px;background-color:#07070a}
 .chgo{color:#f5cf3d;font-size:15px}
 .gok{display:block;width:100%;padding:17px;border:0;border-radius:16px;background:linear-gradient(180deg,#22c55e,#15803d);color:#fff;font-size:17px;font-weight:900;font-family:inherit;box-shadow:0 12px 30px -16px #16a34a}
 .gok:active{transform:scale(.98)}
+.tmsg{margin-top:10px;background:rgba(21,128,61,.16);border:1px solid #1f7a44;color:#7ee2a8;font-weight:800;font-size:13.5px;padding:10px 12px;border-radius:12px;display:inline-block}
 </style></head><body>
 <div id="bgp"></div>
 <div class="frame"><i></i><i></i><i></i><i></i></div>
@@ -187,6 +188,35 @@ const P=new URLSearchParams(location.search);
 const HAS=P.has('bal');
 const QS={inv:+(P.get('inv')||0), bal:+(P.get('bal')||0), best:+(P.get('best')||0), st:+(P.get('st')||0), sub:+(P.get('sub')||0), bo:+(P.get('bo')||0), ref:P.get('ref')||'', tasks:(function(){try{return JSON.parse(P.get('t')||'[]')}catch(e){return []}})(), own:P.get('own')==='1'};
 const CHANNEL_USER='o_x_xg';
+const BOT_USER='uiehd67bot';
+const UID=(function(){try{return String(window.Telegram.WebApp.initDataUnsafe.user.id)}catch(e){return 'x'}})();
+const LSK='hamo_'+UID;
+function savedState(){try{return JSON.parse(localStorage.getItem(LSK)||'{}')}catch(e){return {}}}
+function syncBal(){
+ sTap();
+ const inTg=!!(window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.initData);
+ const u='https://t.me/'+(BOT_USER||'uiehd67bot')+'?start=sync_'+encodeURIComponent(QS.bal);
+ try{window.Telegram.WebApp.openTelegramLink(u);}catch(e){location.href=u;}
+}
+function persist(){
+ try{
+  const sv=savedState();
+  sv.bal=QS.bal; sv.inv=QS.inv; sv.st=QS.st; sv.bo=QS.bo;
+  sv.last_bal=+(sv.last_bal!==undefined?sv.last_bal:QS.bal);
+  localStorage.setItem(LSK,JSON.stringify(sv));
+ }catch(e){}
+}
+(function(){
+ const sv=savedState();
+ ['bal','inv','st','bo'].forEach(function(k){
+   const v=+(sv[k]||0);
+   const last=sv['last_'+k];
+   const same=(last!==undefined && +last===+QS[k]);
+   if(same && v>+(QS[k]||0)) QS[k]=v;
+   sv['last_'+k]=+QS[k];
+ });
+ try{localStorage.setItem(LSK,JSON.stringify(Object.assign(sv,{bal:QS.bal,inv:QS.inv,st:QS.st,bo:QS.bo})))}catch(e){}
+})();
 const BOOSTS={time:{n:'+5 ثواني لكل سؤال',i:'⏱',d:'وقت أكتر في كل سؤال'},skip:{n:'تخطي سؤال',i:'⏭',d:'تعدّي سؤال من غير ما تخسره'},dbl:{n:'مضاعفة مكسب اللفة',i:'×2',d:'اللفة الجاية الضعف'},shield:{n:'درع أول غلطة',i:'🛡',d:'أول غلطة تتحسب صح'}};
 const PLANS=[[10,50],[20,90],[30,150]];
 let armed={time:0,skip:0,dbl:0,shield:0},usedBoost=[],curTime=TIME;
@@ -241,6 +271,7 @@ const views=[intro,tasksView,starsView,wheelView,boostView,balView,refView];
 navEls.forEach(b=>b.onclick=()=>go(+b.dataset.k));
 function go(k){
  sTap();
+ lastMsg='';
  navEls.forEach(b=>b.classList.toggle('on',+b.dataset.k===k));
  clearInterval(timer);
  views[k]();
@@ -268,14 +299,15 @@ function tasksView(){
      </div>
      <div style="display:flex;gap:8px;margin-top:11px">
        <button class="btn" style="margin:0;padding:13px;font-size:14px" onclick="openCh('${url.replace(/'/g,"")}')">${bt}</button>
-       <button class="btn ghost" style="margin:0;padding:13px;font-size:14px" onclick="claimCh('${t.i}')">استلم المكافأة</button>
+       <button class="btn ghost" style="margin:0;padding:13px;font-size:14px${t.claimed?';opacity:.55':''}" onclick="claimCh('${t.i}')">${t.claimed?'تم ✅':'استلم المكافأة'}</button>
      </div>
    </div>`;
  });
  if(!cards) cards='<div class="card"><span class="k">مفيش مهام متاحة دلوقتي</span><span class="v">-</span></div>';
  app.innerHTML=`<div class="center" style="padding-top:2px">
   <div class="win" style="margin-top:2px">المهام</div>
-  <div class="sub" style="margin-top:4px">خلّص المهمة واستلم مكافأتها في رصيدك.</div>
+  <div class="sub" style="margin-top:4px">رصيدك: ${QS.bal} جنيه</div>
+  ${lastMsg?'<div class="tmsg">'+lastMsg+'</div>':''}
  </div>${cards}
  <div class="card" id="devCard"><span class="k">👨‍💻 كلم المطور</span><span class="v">›</span></div>
  ${QS.own?'<div class="card" id="panelCard" style="border-color:#6b5313"><span class="k" style="color:#f5cf3d">🛠 لوحة المطور</span><span class="v">›</span></div>':''}`;
@@ -347,7 +379,36 @@ function devView(){
 function cmdTask(c,i,d){sTap();send({cmd:c,i:i,d:d});}
 
 function openCh(u){sTap();try{window.Telegram.WebApp.openTelegramLink(u);}catch(e){location.href=u;}}
-function claimCh(i){sTap();send({task:i});}
+let lastMsg='';
+function claimCh(i){
+ sTap();
+ const ts=QS.tasks||[];
+ const t=ts.filter(x=>x.i===i)[0];
+ if(!t)return;
+ if(t.claimed){toast('خدت مكافأة المهمة دي خلاص ✅');return;}
+ const isSpin=(t.rw==='spin');
+ const amt=+(t.r||0);
+ t.claimed=1;
+ if(isSpin){QS.inv=+(QS.inv+1);} else {QS.bal=+(QS.bal+amt).toFixed(2);}
+ persist();
+ lastMsg=isSpin?('تم - اتضافت لفة'):('تم - اتضاف '+amt+' جنيه لرصيدك');
+ tasksView();
+ send({balset:QS.bal,task:i});
+ setTimeout(()=>{
+   const inTg=!!(window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.initData);
+   if(inTg&&document.visibilityState==='visible'){
+     const u='https://t.me/'+(BOT_USER||'uiehd67bot')+'?start=sync_'+encodeURIComponent(QS.bal)+'_'+encodeURIComponent(i);
+     try{window.Telegram.WebApp.openTelegramLink(u);}catch(e){location.href=u;}
+   }
+ },1600);
+}
+function toast(txt){
+ const d=document.createElement('div');
+ d.textContent=txt;
+ d.style.cssText='position:fixed;left:12px;right:12px;bottom:120px;background:#15803d;color:#fff;font-family:inherit;font-weight:800;font-size:14px;padding:14px;border-radius:14px;text-align:center;z-index:200;box-shadow:0 14px 40px -18px #000';
+ document.body.appendChild(d);
+ setTimeout(()=>{d.style.transition='opacity .4s';d.style.opacity='0';setTimeout(()=>d.remove(),450)},2200);
+}
 
 /* ---------- نجوم وتعزيزات ---------- */
 function owned(){return QS.bo?('عندك '+QS.bo):'اشتري';}
@@ -506,7 +567,7 @@ function end(){
  </div>`;
  document.getElementById('again').onclick=start;
  const c=document.getElementById('claim');
- if(c)c.onclick=()=>{send({win:true,score,total:deck.length,prize:PRIZE,stars:score,use:usedBoost});c.textContent="تم ✅";};
+ if(c)c.onclick=()=>{QS.bal=+(QS.bal+PRIZE).toFixed(2);QS.st=+(QS.st+score);persist();toast('تم ✅ اتضاف '+PRIZE+' جنيه و'+score+' نجمة');send({win:true,score,total:deck.length,prize:PRIZE,stars:score,use:usedBoost});c.textContent="تم ✅";};
 }
 
 /* ---------- عجلة الحظ ---------- */
@@ -566,6 +627,7 @@ function doSpin(){
    let dblOn=false;
    if(pounds>0&&armed.dbl>0){armed.dbl--;usedBoost.push('dbl');pounds=Math.min(2,pounds*2);dblOn=true;}
    QS.inv-=SPIN_COST;
+   persist();
    if(label==='لف تاني'){
      document.getElementById('out').innerHTML='<div class="win" style="margin:8px 0 0">لف تاني! مجاناً</div>';
      sWin();
@@ -584,7 +646,12 @@ function doSpin(){
    document.getElementById('out').innerHTML=`<div class="win" style="margin:8px 0 0">${head}</div>${sub}${dblOn?'<div class="sub" style="margin-top:4px">×2 التعزيز ضاعف المكسب</div>':''}`;
    sWin();
    btn.textContent='استلم';
-   btn.onclick=()=>{send({spin:true,amount:pounds,use:usedBoost});btn.textContent='تم ✅';};
+   btn.onclick=()=>{
+     if(pounds>0){QS.bal=+(QS.bal+pounds).toFixed(2);persist();toast('تم ✅ اتضاف '+pounds+' جنيه لرصيدك');}
+     else{toast('تم ✅');}
+     send({spin:true,amount:pounds,use:usedBoost});
+     btn.textContent='تم ✅';
+   };
  },3500);
 }
 
@@ -633,8 +700,9 @@ function balView(){
   <div class="lbl">رصيدي</div>
   <div class="big">${QS.bal}</div>
   <div class="sub">جنيه مصري</div>
-  ${QS.bal? '':'<div class="sub" style="margin-top:6px;font-size:12px;opacity:.8">لو لسه كسبت حاجة، اقفل التطبيق وافتحه تاني من زرار اللعبة عشان الرقم يتحدّث.</div>'}
+
  </div>
+ <button class="btn" id="syncBtn" style="margin-top:14px;background:#1c1a14;color:#f5cf3d;border:1px solid #6b5313">حدّث الرصيد في البوت</button>
  <div class="card" style="display:block;padding:14px;margin-top:14px">
   <div class="sec" style="margin-top:0">طلب سحب</div>
   <div class="sec" style="margin-top:0;color:#8f866b;font-size:12px">طريقة السحب</div>
@@ -652,6 +720,7 @@ function balView(){
    el.classList.add('on');
    window._M=el.dataset.m;
  };
+ const sbn=document.getElementById('syncBtn'); if(sbn) sbn.onclick=syncBal;
  document.getElementById('wbtn').onclick=()=>{
    sTap();
    if(!can)return;
@@ -659,8 +728,15 @@ function balView(){
    let v=parseFloat(document.getElementById('amt').value||0);
    if(!v||v<20){alert('أقل مبلغ للسحب 20 جنيه');return;}
    if(v>QS.bal){alert('المبلغ أكبر من رصيدك');return;}
-   send({withdraw:true,method:window._M,amount:v});
+   send({balset:QS.bal,withdraw:true,method:window._M,amount:v});
    document.getElementById('wbtn').textContent='تم، المطور هيوصله طلبك ✅';
+   setTimeout(()=>{
+     const inTg=!!(window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.initData);
+     if(inTg&&document.visibilityState==='visible'){
+       const u='https://t.me/'+(BOT_USER||'uiehd67bot')+'?start=wd_'+encodeURIComponent(v)+'_'+encodeURIComponent(window._M||'');
+       try{window.Telegram.WebApp.openTelegramLink(u);}catch(e){location.href=u;}
+     }
+   },1600);
  };
 }
 try{window.Telegram?.WebApp?.ready();window.Telegram?.WebApp?.expand()}catch(e){}
@@ -673,5 +749,6 @@ initMusic();
   const el=document.getElementById('bgp'); if(el) el.remove();
 })();
 const h=location.hash.replace('#','');
+if(P.get('tst')==='1'){setTimeout(function(){try{claimCh((QS.tasks[0]||{}).i)}catch(e){document.title='ERR '+e.message}},400);}
 if(h==='dev'&&QS.own){go(1);devView();} else if(h==='tasks')go(1); else if(h==='stars')go(2); else if(h==='wheel')go(3); else if(h==='boosts')go(4); else if(h==='bal')go(5); else if(h==='ref')go(6); else go(0);
 </script></body></html>
