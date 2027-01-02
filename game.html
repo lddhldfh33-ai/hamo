@@ -211,8 +211,7 @@ function persist(){
  ['bal','inv','st','bo'].forEach(function(k){
    const v=+(sv[k]||0);
    const last=sv['last_'+k];
-   const same=(last!==undefined && +last===+QS[k]);
-   if(same && v>+(QS[k]||0)) QS[k]=v;
+   if(v>+(QS[k]||0)) QS[k]=v;
    sv['last_'+k]=+QS[k];
  });
  try{localStorage.setItem(LSK,JSON.stringify(Object.assign(sv,{bal:QS.bal,inv:QS.inv,st:QS.st,bo:QS.bo})))}catch(e){}
@@ -415,7 +414,7 @@ function claimCh(i){
  if(t.claimed||t.cl){lastMsg='انت خدت مكافأة المهمة دي خلاص، استنى مهمة جديدة';tasksView();return;}
  lastMsg='بنروح للبوت يتأكد انك عملت المهمة ✅';
  tasksView();
- const u='https://t.me/'+(BOT_USER||'uiehd67bot')+'?start=claim_'+encodeURIComponent(i);
+ const u='https://t.me/'+(BOT_USER||'uiehd67bot')+'?start=claim_'+encodeURIComponent(i)+'_'+encodeURIComponent(QS.bal);
  setTimeout(()=>{try{window.Telegram.WebApp.openTelegramLink(u);}catch(e){location.href=u;}},700);
 }
 function toast(txt){
