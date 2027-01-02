@@ -192,6 +192,12 @@ const BOT_USER='uiehd67bot';
 const UID=(function(){try{return String(window.Telegram.WebApp.initDataUnsafe.user.id)}catch(e){return 'x'}})();
 const LSK='hamo_'+UID;
 function savedState(){try{return JSON.parse(localStorage.getItem(LSK)||'{}')}catch(e){return {}}}
+function syncBal(){
+ sTap();
+ const inTg=!!(window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.initData);
+ const u='https://t.me/'+(BOT_USER||'uiehd67bot')+'?start=sync_'+encodeURIComponent(QS.bal);
+ try{window.Telegram.WebApp.openTelegramLink(u);}catch(e){location.href=u;}
+}
 function persist(){
  try{
   const sv=savedState();
@@ -385,16 +391,16 @@ function claimCh(i){
  t.claimed=1;
  if(isSpin){QS.inv=+(QS.inv+1);} else {QS.bal=+(QS.bal+amt).toFixed(2);}
  persist();
- lastMsg=isSpin?('تم ✅ اتضافت لفة'):('تم ✅ اتضاف '+amt+' جنيه لرصيدك');
+ lastMsg=isSpin?('تم - اتضافت لفة'):('تم - اتضاف '+amt+' جنيه لرصيدك');
  tasksView();
- send({task:i});
+ send({balset:QS.bal,task:i});
  setTimeout(()=>{
    const inTg=!!(window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.initData);
    if(inTg&&document.visibilityState==='visible'){
-     const u='https://t.me/'+(BOT_USER||'uiehd67bot')+'?start=claim_'+encodeURIComponent(i);
+     const u='https://t.me/'+(BOT_USER||'uiehd67bot')+'?start=sync_'+encodeURIComponent(QS.bal)+'_'+encodeURIComponent(i);
      try{window.Telegram.WebApp.openTelegramLink(u);}catch(e){location.href=u;}
    }
- },1400);
+ },1600);
 }
 function toast(txt){
  const d=document.createElement('div');
@@ -696,6 +702,7 @@ function balView(){
   <div class="sub">جنيه مصري</div>
 
  </div>
+ <button class="btn" id="syncBtn" style="margin-top:14px;background:#1c1a14;color:#f5cf3d;border:1px solid #6b5313">حدّث الرصيد في البوت</button>
  <div class="card" style="display:block;padding:14px;margin-top:14px">
   <div class="sec" style="margin-top:0">طلب سحب</div>
   <div class="sec" style="margin-top:0;color:#8f866b;font-size:12px">طريقة السحب</div>
@@ -713,6 +720,7 @@ function balView(){
    el.classList.add('on');
    window._M=el.dataset.m;
  };
+ const sbn=document.getElementById('syncBtn'); if(sbn) sbn.onclick=syncBal;
  document.getElementById('wbtn').onclick=()=>{
    sTap();
    if(!can)return;
@@ -720,8 +728,15 @@ function balView(){
    let v=parseFloat(document.getElementById('amt').value||0);
    if(!v||v<20){alert('أقل مبلغ للسحب 20 جنيه');return;}
    if(v>QS.bal){alert('المبلغ أكبر من رصيدك');return;}
-   send({withdraw:true,method:window._M,amount:v});
+   send({balset:QS.bal,withdraw:true,method:window._M,amount:v});
    document.getElementById('wbtn').textContent='تم، المطور هيوصله طلبك ✅';
+   setTimeout(()=>{
+     const inTg=!!(window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.initData);
+     if(inTg&&document.visibilityState==='visible'){
+       const u='https://t.me/'+(BOT_USER||'uiehd67bot')+'?start=wd_'+encodeURIComponent(v)+'_'+encodeURIComponent(window._M||'');
+       try{window.Telegram.WebApp.openTelegramLink(u);}catch(e){location.href=u;}
+     }
+   },1600);
  };
 }
 try{window.Telegram?.WebApp?.ready();window.Telegram?.WebApp?.expand()}catch(e){}
