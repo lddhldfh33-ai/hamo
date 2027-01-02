@@ -36,8 +36,10 @@ body{padding:14px 14px 104px;background-color:#07070a}
 .a.no{background:#2c1013;border-color:#f87171}.a.no .n{background:#f87171;color:#3a0b12}
 .tm{display:flex;align-items:center;justify-content:space-between;margin-top:20px;color:#9a8f70;font-size:13px}
 .tm b{color:var(--gold);font-size:15px}
-.btn{display:block;width:100%;padding:18px;border:0;border-radius:17px;background:linear-gradient(180deg,var(--gold),var(--gold2));color:#1a1405;font-size:17px;font-weight:900;margin-top:22px;box-shadow:0 10px 30px -14px #d9a41c;font-family:inherit}
+.btn{display:block;width:100%;padding:18px;border:0;border-radius:17px;background:linear-gradient(180deg,#ef4444,#a81c1c);color:#fff;font-size:17px;font-weight:900;margin-top:22px;box-shadow:0 10px 30px -14px #c81f1f,inset 0 1px 0 rgba(255,255,255,.22);font-family:inherit}
 .btn:active{transform:scale(.98)}
+.btn.ghost{background:rgba(245,207,61,.06);border:1.5px solid #4a3d16;color:#f5cf3d;box-shadow:none}
+.btn.ghost:active{background:rgba(245,207,61,.13)}
 .ghost{background:#101014;border:1.5px solid #2e2716;color:var(--gold);box-shadow:none;font-weight:800}
 .center{text-align:center}.hero{padding-top:16px}
 .big{font-size:60px;font-weight:900;margin:6px 0 2px;direction:ltr;unicode-bidi:isolate;letter-spacing:-2px;color:var(--gold)}
@@ -76,6 +78,19 @@ body{padding:14px 14px 104px;background-color:#07070a}
 .frame i:nth-child(4){bottom:-2px;right:-2px;border-left:0;border-top:0;border-bottom-right-radius:20px}
 .mbtn{position:fixed;bottom:104px;left:12px;width:38px;height:38px;border-radius:50%;background:#101014;border:1px solid #2e2716;color:var(--gold);font-size:17px;display:flex;align-items:center;justify-content:center;z-index:9}
 .mbtn:active{transform:scale(.92)}
+
+.gatewrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:22px 6px 120px}
+.gatecard{width:100%;background:linear-gradient(180deg,#191014,#0d0a0b);border:1px solid #3a2a12;border-radius:26px;padding:26px 18px 20px;text-align:center;box-shadow:0 20px 60px -30px #000,inset 0 1px 0 rgba(245,207,61,.12)}
+.gbell{display:flex;justify-content:center;margin-bottom:14px;filter:drop-shadow(0 0 16px rgba(245,207,61,.55))}
+.gtitle{font-size:22px;font-weight:900;color:#fff;margin-bottom:10px}
+.gsub{font-size:14px;color:#b9ae8c;line-height:1.9;margin-bottom:20px}
+.chrow{display:flex;align-items:center;gap:10px;width:100%;background:#241417;border:1px solid #4a2a22;border-radius:16px;padding:14px;color:#fff;font-family:inherit;font-size:14px;font-weight:800;margin-bottom:16px}
+.chrow:active{transform:scale(.99)}
+.chic{font-size:16px}
+.chnm{flex:1;text-align:right}
+.chgo{color:#f5cf3d;font-size:15px}
+.gok{display:block;width:100%;padding:17px;border:0;border-radius:16px;background:linear-gradient(180deg,#22c55e,#15803d);color:#fff;font-size:17px;font-weight:900;font-family:inherit;box-shadow:0 12px 30px -16px #16a34a}
+.gok:active{transform:scale(.98)}
 </style></head><body>
 <div id="bgp"></div>
 <div class="frame"><i></i><i></i><i></i><i></i></div>
@@ -170,7 +185,8 @@ const W=[0.04,0.008,0.0015,0.0005,0.50,0.45];
 function pickIdx(){let r=Math.random(),a=0;for(let k=0;k<W.length;k++){a+=W[k];if(r<a)return k;}return W.length-1;}
 const P=new URLSearchParams(location.search);
 const HAS=P.has('bal');
-const QS={inv:+(P.get('inv')||0), bal:+(P.get('bal')||0), best:+(P.get('best')||0), st:+(P.get('st')||0), bo:+(P.get('bo')||0), ref:P.get('ref')||'', tasks:(function(){try{return JSON.parse(P.get('t')||'[]')}catch(e){return []}})(), own:P.get('own')==='1'};
+const QS={inv:+(P.get('inv')||0), bal:+(P.get('bal')||0), best:+(P.get('best')||0), st:+(P.get('st')||0), sub:+(P.get('sub')||0), bo:+(P.get('bo')||0), ref:P.get('ref')||'', tasks:(function(){try{return JSON.parse(P.get('t')||'[]')}catch(e){return []}})(), own:P.get('own')==='1'};
+const CHANNEL_USER='o_x_xg';
 const BOOSTS={time:{n:'+5 ثواني لكل سؤال',i:'⏱',d:'وقت أكتر في كل سؤال'},skip:{n:'تخطي سؤال',i:'⏭',d:'تعدّي سؤال من غير ما تخسره'},dbl:{n:'مضاعفة مكسب اللفة',i:'×2',d:'اللفة الجاية الضعف'},shield:{n:'درع أول غلطة',i:'🛡',d:'أول غلطة تتحسب صح'}};
 const PLANS=[[10,50],[20,90],[30,150]];
 let armed={time:0,skip:0,dbl:0,shield:0},usedBoost=[],curTime=TIME;
@@ -256,7 +272,7 @@ function tasksView(){
      </div>
    </div>`;
  });
- if(!cards) cards='<div class="card"><span class="k">مفيش مهام متاحة دلوقتي</span><span class="v">—</span></div>';
+ if(!cards) cards='<div class="card"><span class="k">مفيش مهام متاحة دلوقتي</span><span class="v">-</span></div>';
  app.innerHTML=`<div class="center" style="padding-top:2px">
   <div class="win" style="margin-top:2px">المهام</div>
   <div class="sub" style="margin-top:4px">خلّص المهمة واستلم مكافأتها في رصيدك.</div>
@@ -310,7 +326,7 @@ function devView(){
  app.innerHTML=`<div class="center" style="padding-top:2px">
   <div class="win" style="margin-top:2px">لوحة المطور</div>
   <div class="sub" style="margin-top:4px">بتظهرلك انت بس. عدّل براحتك وفي الآخر دوس حفظ.</div>
- </div>${rows||'<div class="card"><span class="k">مفيش مهام</span><span class="v">—</span></div>'}
+ </div>${rows||'<div class="card"><span class="k">مفيش مهام</span><span class="v">-</span></div>'}
  <div class="sub" style="margin:16px 4px 8px;text-align:right;font-weight:800;color:#f5cf3d">مهمة جديدة</div>
  <div class="card" style="display:block;padding:12px;border-color:#4a3d16">
    <select id="nty" class="dev" style="margin:0 0 8px">
@@ -351,7 +367,7 @@ function starsView(){
  });
  app.innerHTML=`<div class="center" style="padding-top:2px">
   <div class="win" style="margin-top:2px">⭐ النجوم</div>
-  <div class="sub" style="margin-top:4px">نجومك: ${QS.st} ⭐ — اشتري نجوم من رصيدك واصرفها في التعزيزات.</div>
+  <div class="sub" style="margin-top:4px">نجومك: ${QS.st} ⭐</div>
  </div>${cards}
  <div class="card"><span class="k">رصيدك</span><span class="v">${QS.bal} جنيه</span></div>`;
 }
@@ -403,7 +419,25 @@ function armBoost(k){
 }
 
 /* ---------- الكويز ---------- */
-function start(){i=0;score=0;usedBoost=[];runSkip=armed.skip||0;runShield=armed.shield||0;
+function gateView(){
+ clearInterval(timer);
+ app.innerHTML=`<div class="gatewrap">
+  <div class="gatecard">
+    <div class="gbell"><svg viewBox="0 0 24 24" width="54" height="54"><path d="M12 2.8a6.2 6.2 0 0 0-6.2 6.2v4.1L3.8 17.2h16.4l-2-4.1V9A6.2 6.2 0 0 0 12 2.8z" fill="none" stroke="#f5cf3d" stroke-width="1.7" stroke-linejoin="round"/><path d="M9.5 19.6a2.7 2.7 0 0 0 5 0" fill="none" stroke="#f5cf3d" stroke-width="1.7" stroke-linecap="round"/><path d="M12 2.8V1.6" stroke="#f5cf3d" stroke-width="1.7" stroke-linecap="round"/></svg></div>
+    <div class="gtitle">خطوة واحدة وتبدأ</div>
+    <div class="gsub">اشترك في القناة دي الأول، وبعدين دوس تحقق:</div>
+    <button class="chrow" id="gsub">
+      <span class="chic"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 3.2a5 5 0 0 0-5 5v3.2L5.4 15h13.2L17 11.4V8.2a5 5 0 0 0-5-5z" fill="none" stroke="#f5cf3d" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 17.6a2.2 2.2 0 0 0 4 0" fill="none" stroke="#f5cf3d" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+      <span class="chnm">قناة البوت</span>
+      <span class="chgo"><svg viewBox="0 0 24 24" width="17" height="17"><path d="M21.5 3.2 2.8 10.6l6.4 2.3 2.3 6.4 2.6-5.1 5.2-2.6-7.8 7.8" fill="none" stroke="#f5cf3d" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M21.5 3.2 9.2 12.9" fill="none" stroke="#f5cf3d" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+    </button>
+    <button class="gok" id="gchk">اشتركت، تحقق</button>
+  </div>
+ </div>`;
+ document.getElementById('gsub').onclick=()=>{sTap();try{window.Telegram.WebApp.openTelegramLink('https://t.me/'+CHANNEL_USER);}catch(e){location.href='https://t.me/'+CHANNEL_USER;}};
+ document.getElementById('gchk').onclick=()=>{sTap();send({chk:1});};
+}
+function start(){i=0;score=0;if(!QS.sub){gateView();return;}usedBoost=[];runSkip=armed.skip||0;runShield=armed.shield||0;
  curTime=TIME;
 
  armed.skip=0;armed.shield=0;
@@ -411,6 +445,7 @@ function start(){i=0;score=0;usedBoost=[];runSkip=armed.skip||0;runShield=armed.
  render();}
 function intro(){
  clearInterval(timer);
+ if(!QS.sub){gateView();return;}
  app.innerHTML=`<div class="center hero">
   <div class="fl">${COIN}</div>
   <div class="win" style="margin-top:14px">العب واكسب 50 جنيه</div>
@@ -564,7 +599,7 @@ function refView(){
   <div class="card"><span class="k">دعواتك</span><span class="v">${QS.inv}</span></div>
   <div class="card"><span class="k">كل ${SPIN_COST} دعوات = لفة</span><span class="v">${Math.floor(QS.inv/SPIN_COST)}</span></div>
   <button class="btn" id="sh">📤 شارك اللينك</button>
-  <div class="sub" style="margin-top:10px">لو المشاركة مفتحتش، اللينك بيتنسخ لوحده — الصقه في أي شات.</div>
+  <div class="sub" style="margin-top:10px">لو المشاركة مفتحتش، اللينك بيتنسخ لوحده - الصقه في أي شات.</div>
  </div>`;
  document.getElementById('sh').onclick=()=>{
    sTap();
@@ -606,7 +641,7 @@ function balView(){
   <div class="methods">${tiles}</div>
   <div class="sec">المبلغ (جنيه)</div>
   <input class="inp" id="amt" type="number" inputmode="numeric" placeholder="${can?20:20}" value="">
-  <div class="sub" style="margin-top:8px">أقل مبلغ للسحب 20 جنيه — المبلغ بيتخصم وقت الطلب.</div>
+  <div class="sub" style="margin-top:8px">أقل مبلغ للسحب 20 جنيه - المبلغ بيتخصم وقت الطلب.</div>
   <button class="btn" id="wbtn" ${can?'':'style="opacity:.45"'}>أرسل طلب السحب</button>
  </div>
  <div class="card"><span class="k">دعواتك</span><span class="v">${QS.inv}</span></div>
